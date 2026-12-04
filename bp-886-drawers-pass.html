@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Storefront bag examples, set F</title>
+<style>
+  body { font-family: Arial, Helvetica, sans-serif; color: #1a1a1a; background: #ffffff; line-height: 1.5; margin: 0; }
+  header { border-bottom: 2px solid #1a1a1a; padding: 0.75rem 1.5rem; display: flex; justify-content: space-between; align-items: center; }
+  main { max-width: 42rem; margin: 0 auto; padding: 1.5rem; }
+  button { font: inherit; padding: 0.5rem 1rem; border: 2px solid #1a1a1a; background: #ffffff; color: #1a1a1a; border-radius: 4px; cursor: pointer; }
+  button:focus-visible { outline: 3px solid #0b57d0; outline-offset: 2px; }
+  .drawer { position: fixed; top: 0; right: 0; height: 100%; width: min(22rem, 90vw); background: #ffffff; color: #1a1a1a; border-left: 2px solid #1a1a1a; padding: 1.25rem; box-sizing: border-box; z-index: 10; transform: translateX(0); box-shadow: -100vmax 0 0 100vmax rgba(0,0,0,0.5); }
+  .drawer.is-closed { transform: translateX(110%); box-shadow: none; }
+  .drawer[hidden] { display: none; }
+  .drawer.vis-hidden { visibility: hidden; }
+  .drawer h2 { margin-top: 0; font-size: 1.25rem; }
+  ul.items { padding-left: 1.25rem; }
+</style>
+</head>
+<body>
+<header>
+  <span>Sample Shop</span>
+  <button type="button" data-open="drawer-open-good">Open bag</button>
+</header>
+<main id="page">
+  <h1>Storefront bag examples, set F</h1>
+  <p>A small storefront page with a slide-out bag.</p>
+</main>
+
+<!-- Drawer P1: closed, removed with the hidden attribute. Role present, no name. Not exposed, so not tested. -->
+<div id="drawer-closed-hidden-attr" class="drawer" role="dialog" hidden>
+  <h2>Promo offers</h2>
+  <button type="button">Close</button>
+</div>
+
+<!-- Drawer P2: closed, aria-hidden and inert, slid off screen. Role present, no name. Not exposed. -->
+<div id="drawer-closed-aria-hidden" class="drawer is-closed" role="dialog" aria-hidden="true" inert>
+  <h2>Size guide</h2>
+  <button type="button">Close</button>
+</div>
+
+<!-- Drawer P3: closed, visibility hidden. Role present, no name. Not exposed. -->
+<div id="drawer-closed-visibility" class="drawer is-closed vis-hidden" role="dialog">
+  <h2>Store locator</h2>
+  <button type="button">Close</button>
+</div>
+
+<!-- Drawer P4: open drawer, well structured -->
+<div id="drawer-open-good" class="drawer is-closed" role="dialog" aria-modal="true" aria-labelledby="bag-title" data-modal="true" hidden>
+  <h2 id="bag-title">Your bag</h2>
+  <ul class="items"><li>Wool sweater, size M</li></ul>
+  <button type="button" data-close>Close bag</button>
+</div>
+
+<script>
+(function () {
+  var page = document.getElementById('page');
+  var openEl = null;
+  var trigger = null;
+  function openDrawer(el, btn) {
+    trigger = btn;
+    openEl = el;
+    el.classList.remove('is-closed');
+    el.hidden = false;
+    page.inert = true;
+    var first = el.querySelector('button');
+    if (first) { first.focus(); }
+  }
+  function closeDrawer() {
+    if (!openEl) { return; }
+    openEl.classList.add('is-closed');
+    openEl.hidden = true;
+    page.inert = false;
+    openEl = null;
+    if (trigger) { trigger.focus(); }
+  }
+  document.addEventListener('click', function (e) {
+    var opener = e.target.closest('[data-open]');
+    if (opener) { openDrawer(document.getElementById(opener.getAttribute('data-open')), opener); return; }
+    if (e.target.closest('[data-close]')) { closeDrawer(); }
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeDrawer(); } });
+})();
+</script>
+</body>
+</html>
