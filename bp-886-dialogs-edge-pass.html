@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dialog structure examples, set D</title>
+<style>
+  body { font-family: Arial, Helvetica, sans-serif; color: #1a1a1a; background: #ffffff; line-height: 1.5; margin: 0; }
+  main { max-width: 42rem; margin: 0 auto; padding: 1.5rem; }
+  button { font: inherit; padding: 0.5rem 1rem; border: 2px solid #1a1a1a; background: #ffffff; color: #1a1a1a; border-radius: 4px; cursor: pointer; }
+  button:focus-visible, input:focus-visible { outline: 3px solid #0b57d0; outline-offset: 2px; }
+  ul.actions { list-style: none; padding: 0; display: grid; gap: 1rem; }
+  .dialog, dialog { background: #ffffff; color: #1a1a1a; border: 2px solid #1a1a1a; border-radius: 6px; padding: 1.25rem; width: min(28rem, 90vw); box-sizing: border-box; }
+  .dialog { position: fixed; z-index: 10; top: 50%; left: 50%; transform: translate(-50%, -50%); box-shadow: 0 0 0 100vmax rgba(0,0,0,0.6); }
+  .dialog[hidden] { display: none; }
+  .dialog.panel { top: auto; bottom: 1rem; left: 1rem; transform: none; box-shadow: 0 2px 8px rgba(0,0,0,0.4); }
+  dialog::backdrop { background: rgba(0,0,0,0.6); }
+  dialog.panel { position: fixed; top: auto; bottom: 1rem; left: 1rem; margin: 0; }
+  .dialog h2, dialog h2 { margin-top: 0; font-size: 1.25rem; }
+</style>
+</head>
+<body>
+<main id="page">
+  <h1>Dialog structure examples, set D</h1>
+  <p>Each button opens one dialog.</p>
+  <ul class="actions">
+    <li><button type="button" data-open="edge-pass-alertdialog">Open discard dialog</button></li>
+    <li><button type="button" data-open="edge-pass-title-only">Open address dialog</button></li>
+    <li><button type="button" data-open="edge-pass-long-text">Open terms dialog</button></li>
+    <li><button type="button" data-open="edge-pass-nonmodal-no-attr">Open chat panel</button></li>
+    <li><button type="button" data-open="edge-pass-native-nonmodal">Open tips panel</button></li>
+    <li><button type="button" data-open="edge-pass-region-aria-modal">Open release notes panel</button></li>
+    <li><button type="button" data-open="edge-pass-modal-false">Open save draft dialog</button></li>
+  </ul>
+</main>
+
+<!-- Case C1-07: alertdialog with name and description -->
+<div id="edge-pass-alertdialog" class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="alert-title" aria-describedby="alert-text" data-modal="true" hidden>
+  <h2 id="alert-title">Discard changes?</h2>
+  <p id="alert-text">Your unsaved changes will be lost.</p>
+  <p><button type="button" data-close>Keep editing</button></p>
+</div>
+
+<!-- Case N-08: name from the title attribute only -->
+<div id="edge-pass-title-only" class="dialog" role="dialog" aria-modal="true" title="Shipping address" aria-describedby="ship-text" data-modal="true" hidden>
+  <p id="ship-text">Confirm that your shipping address is correct.</p>
+  <p><button type="button" data-close>Confirm</button></p>
+</div>
+
+<!-- Case D-05: long body text, no instruction text, no description -->
+<div id="edge-pass-long-text" class="dialog" role="dialog" aria-modal="true" aria-labelledby="terms-title" data-modal="true" hidden>
+  <h2 id="terms-title">Terms of service</h2>
+  <p>These terms describe how the service may be used. Accounts are personal and may not be shared.</p>
+  <p>The service is provided as is. Features may change as the service improves over time.</p>
+  <p>Content you create remains yours, and you grant permission to store it so the service can work.</p>
+  <p>Billing is monthly and renews until canceled. You can cancel at any time from your account page.</p>
+  <p><button type="button" data-close>Close</button></p>
+</div>
+
+<!-- Case M-02: non-modal, aria-modal attribute absent -->
+<div id="edge-pass-nonmodal-no-attr" class="dialog panel" role="dialog" aria-labelledby="chat-title" aria-describedby="chat-text" data-modal="false" hidden>
+  <h2 id="chat-title">Chat with us</h2>
+  <p id="chat-text">An agent is available weekdays. You can keep using the page while this panel is open.</p>
+  <p><button type="button" data-close>Close</button></p>
+</div>
+
+<!-- Case M-03: non-modal native dialog opened with show() -->
+<dialog id="edge-pass-native-nonmodal" class="panel" aria-labelledby="tips-title" aria-describedby="tips-text" data-modal="false">
+  <h2 id="tips-title">Quick tips</h2>
+  <p id="tips-text">Tips stay open while you keep using the page.</p>
+  <p><button type="button" data-close>Close</button></p>
+</dialog>
+
+<!-- Case M-05: region with aria-modal true -->
+<div id="edge-pass-region-aria-modal" class="dialog panel" role="region" aria-modal="true" aria-labelledby="notes-title" aria-describedby="notes-text" data-modal="false" hidden>
+  <h2 id="notes-title">Release notes</h2>
+  <p id="notes-text">Recent changes are listed here. You can keep using the page while this panel is open.</p>
+  <p><button type="button" data-close>Close</button></p>
+</div>
+
+<!-- Case M-07: modal dialog with aria-modal false -->
+<div id="edge-pass-modal-false" class="dialog" role="dialog" aria-modal="false" aria-labelledby="save-title" aria-describedby="save-text" data-modal="true" hidden>
+  <h2 id="save-title">Save draft</h2>
+  <p id="save-text">Your draft is saved automatically every minute.</p>
+  <p><button type="button" data-close>Close</button></p>
+</div>
+
+<script>
+(function () {
+  var page = document.getElementById('page');
+  var openEl = null;
+  var trigger = null;
+  function openDialog(el, btn) {
+    if (openEl) { closeDialog(); }
+    trigger = btn;
+    openEl = el;
+    var modal = el.getAttribute('data-modal') === 'true';
+    if (el.tagName === 'DIALOG') {
+      if (modal) { el.showModal(); } else { el.show(); }
+    } else {
+      el.hidden = false;
+      if (modal) { page.inert = true; }
+    }
+    var first = el.querySelector('input, button');
+    if (first) { first.focus(); }
+  }
+  function closeDialog() {
+    if (!openEl) { return; }
+    var el = openEl;
+    openEl = null;
+    page.inert = false;
+    if (el.tagName === 'DIALOG') { if (el.open) { el.close(); } } else { el.hidden = true; }
+    if (trigger) { trigger.focus(); }
+  }
+  document.addEventListener('click', function (e) {
+    var opener = e.target.closest('[data-open]');
+    if (opener) { openDialog(document.getElementById(opener.getAttribute('data-open')), opener); return; }
+    if (e.target.closest('[data-close]')) { closeDialog(); }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { closeDialog(); }
+  });
+  document.addEventListener('close', function (e) {
+    if (e.target === openEl) { closeDialog(); }
+  }, true);
+})();
+</script>
+</body>
+</html>
