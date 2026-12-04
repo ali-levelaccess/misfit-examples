@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dialog structure examples, set A</title>
+<style>
+  body { font-family: Arial, Helvetica, sans-serif; color: #1a1a1a; background: #ffffff; line-height: 1.5; margin: 0; }
+  main { max-width: 42rem; margin: 0 auto; padding: 1.5rem; }
+  button { font: inherit; padding: 0.5rem 1rem; border: 2px solid #1a1a1a; background: #ffffff; color: #1a1a1a; border-radius: 4px; cursor: pointer; }
+  button:focus-visible, input:focus-visible { outline: 3px solid #0b57d0; outline-offset: 2px; }
+  ul.actions { list-style: none; padding: 0; display: grid; gap: 1rem; }
+  .dialog { position: fixed; z-index: 10; background: #ffffff; color: #1a1a1a; border: 2px solid #1a1a1a; border-radius: 6px; padding: 1.25rem; box-shadow: 0 0 0 100vmax rgba(0,0,0,0.6); top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(28rem, 90vw); }
+  .dialog[hidden] { display: none; }
+  .dialog.panel { top: auto; bottom: 1rem; left: 1rem; transform: none; box-shadow: 0 2px 8px rgba(0,0,0,0.4); }
+  .dialog h2 { margin-top: 0; font-size: 1.25rem; }
+  label { display: block; margin: 0.5rem 0 0.25rem; }
+  input { font: inherit; padding: 0.4rem; border: 2px solid #1a1a1a; width: 100%; box-sizing: border-box; }
+</style>
+</head>
+<body>
+<main id="page">
+  <h1>Dialog structure examples, set A</h1>
+  <p>Each button opens one dialog.</p>
+  <ul class="actions">
+    <li><button type="button" data-open="fail-no-role">Open newsletter dialog</button></li>
+    <li><button type="button" data-open="fail-no-name">Open delivery dialog</button></li>
+    <li><button type="button" data-open="fail-no-description">Open verification dialog</button></li>
+    <li><button type="button" data-open="fail-aria-modal">Open help panel</button></li>
+  </ul>
+</main>
+
+<!-- Case C1-05: no dialog element, no dialog role -->
+<div id="fail-no-role" class="dialog" data-modal="true" hidden>
+  <h2>Newsletter signup</h2>
+  <label for="news-email">Email address</label>
+  <input id="news-email" type="email" autocomplete="email">
+  <p><button type="button" data-close>Close</button></p>
+</div>
+
+<!-- Case N-03: role is present, no accessible name -->
+<div id="fail-no-name" class="dialog" role="dialog" aria-modal="true" data-modal="true" hidden>
+  <h2>Delivery options</h2>
+  <p>Standard delivery arrives in five business days.</p>
+  <p><button type="button" data-close>Close</button></p>
+</div>
+
+<!-- Case D-02: named, instruction text present, no description -->
+<div id="fail-no-description" class="dialog" role="dialog" aria-modal="true" aria-labelledby="verify-title" data-modal="true" hidden>
+  <h2 id="verify-title">Verify your account</h2>
+  <p>Enter the six-digit code we emailed to you, then select Close.</p>
+  <label for="verify-code">Verification code</label>
+  <input id="verify-code" type="text" inputmode="numeric" autocomplete="one-time-code">
+  <p><button type="button" data-close>Close</button></p>
+</div>
+
+<!-- Case M-01: non-modal panel marked aria-modal true -->
+<div id="fail-aria-modal" class="dialog panel" role="dialog" aria-modal="true" aria-labelledby="help-title" aria-describedby="help-text" data-modal="false" hidden>
+  <h2 id="help-title">Need help?</h2>
+  <p id="help-text">Chat is available weekdays. You can keep using the page while this panel is open.</p>
+  <p><button type="button" data-close>Close</button></p>
+</div>
+
+<script>
+(function () {
+  var page = document.getElementById('page');
+  var openEl = null;
+  var trigger = null;
+  function openDialog(el, btn) {
+    trigger = btn;
+    openEl = el;
+    el.hidden = false;
+    if (el.getAttribute('data-modal') === 'true') { page.inert = true; }
+    var first = el.querySelector('input, button');
+    if (first) { first.focus(); }
+  }
+  function closeDialog() {
+    if (!openEl) { return; }
+    openEl.hidden = true;
+    page.inert = false;
+    openEl = null;
+    if (trigger) { trigger.focus(); }
+  }
+  document.addEventListener('click', function (e) {
+    var opener = e.target.closest('[data-open]');
+    if (opener) { openDialog(document.getElementById(opener.getAttribute('data-open')), opener); return; }
+    if (e.target.closest('[data-close]')) { closeDialog(); }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { closeDialog(); }
+  });
+})();
+</script>
+</body>
+</html>

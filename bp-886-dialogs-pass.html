@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dialog structure examples, set B</title>
+<style>
+  body { font-family: Arial, Helvetica, sans-serif; color: #1a1a1a; background: #ffffff; line-height: 1.5; margin: 0; }
+  main { max-width: 42rem; margin: 0 auto; padding: 1.5rem; }
+  button { font: inherit; padding: 0.5rem 1rem; border: 2px solid #1a1a1a; background: #ffffff; color: #1a1a1a; border-radius: 4px; cursor: pointer; }
+  button:focus-visible, input:focus-visible { outline: 3px solid #0b57d0; outline-offset: 2px; }
+  ul.actions { list-style: none; padding: 0; display: grid; gap: 1rem; }
+  .dialog, dialog { background: #ffffff; color: #1a1a1a; border: 2px solid #1a1a1a; border-radius: 6px; padding: 1.25rem; width: min(28rem, 90vw); box-sizing: border-box; }
+  .dialog { position: fixed; z-index: 10; top: 50%; left: 50%; transform: translate(-50%, -50%); box-shadow: 0 0 0 100vmax rgba(0,0,0,0.6); }
+  .dialog[hidden] { display: none; }
+  .dialog.panel { top: auto; bottom: 1rem; left: 1rem; transform: none; box-shadow: 0 2px 8px rgba(0,0,0,0.4); }
+  dialog::backdrop { background: rgba(0,0,0,0.6); }
+  .dialog h2, dialog h2 { margin-top: 0; font-size: 1.25rem; }
+  label { display: block; margin: 0.5rem 0 0.25rem; }
+  input { font: inherit; padding: 0.4rem; border: 2px solid #1a1a1a; width: 100%; box-sizing: border-box; }
+</style>
+</head>
+<body>
+<main id="page">
+  <h1>Dialog structure examples, set B</h1>
+  <p>Each button opens one dialog.</p>
+  <ul class="actions">
+    <li><button type="button" data-open="pass-native">Open newsletter dialog</button></li>
+    <li><button type="button" data-open="pass-custom-modal">Open verification dialog</button></li>
+    <li><button type="button" data-open="pass-aria-label">Open timeout dialog</button></li>
+    <li><button type="button" data-open="pass-nonmodal">Open help panel</button></li>
+  </ul>
+</main>
+
+<!-- Case C1-01: native dialog, modal, named by its title -->
+<dialog id="pass-native" aria-labelledby="native-title">
+  <h2 id="native-title">Newsletter signup</h2>
+  <label for="news-email">Email address</label>
+  <input id="news-email" type="email" autocomplete="email">
+  <form method="dialog"><p><button>Close</button></p></form>
+</dialog>
+
+<!-- Case C1-02 and D-01: role dialog, modal, name and description -->
+<div id="pass-custom-modal" class="dialog" role="dialog" aria-modal="true" aria-labelledby="verify-title" aria-describedby="verify-text" data-modal="true" hidden>
+  <h2 id="verify-title">Verify your account</h2>
+  <p id="verify-text">Enter the six-digit code we emailed to you, then select Close.</p>
+  <label for="verify-code">Verification code</label>
+  <input id="verify-code" type="text" inputmode="numeric" autocomplete="one-time-code">
+  <p><button type="button" data-close>Close</button></p>
+</div>
+
+<!-- Case N-02: name from aria-label, no visible title -->
+<div id="pass-aria-label" class="dialog" role="dialog" aria-modal="true" aria-label="Session timeout" aria-describedby="timeout-text" data-modal="true" hidden>
+  <p id="timeout-text">Your session will end in two minutes unless you choose to stay signed in.</p>
+  <p><button type="button" data-close>Stay signed in</button></p>
+</div>
+
+<!-- Case C1-03 and R-01: non-modal, aria-modal false -->
+<div id="pass-nonmodal" class="dialog panel" role="dialog" aria-modal="false" aria-labelledby="help-title" aria-describedby="help-text" data-modal="false" hidden>
+  <h2 id="help-title">Need help?</h2>
+  <p id="help-text">Chat is available weekdays. You can keep using the page while this panel is open.</p>
+  <p><button type="button" data-close>Close</button></p>
+</div>
+
+<script>
+(function () {
+  var page = document.getElementById('page');
+  var openEl = null;
+  var trigger = null;
+  function openDialog(el, btn) {
+    trigger = btn;
+    if (el.tagName === 'DIALOG') { el.showModal(); return; }
+    openEl = el;
+    el.hidden = false;
+    if (el.getAttribute('data-modal') === 'true') { page.inert = true; }
+    var first = el.querySelector('input, button');
+    if (first) { first.focus(); }
+  }
+  function closeDialog() {
+    if (!openEl) { return; }
+    openEl.hidden = true;
+    page.inert = false;
+    openEl = null;
+    if (trigger) { trigger.focus(); }
+  }
+  document.addEventListener('click', function (e) {
+    var opener = e.target.closest('[data-open]');
+    if (opener) { openDialog(document.getElementById(opener.getAttribute('data-open')), opener); return; }
+    if (e.target.closest('[data-close]')) { closeDialog(); }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { closeDialog(); }
+  });
+})();
+</script>
+</body>
+</html>
